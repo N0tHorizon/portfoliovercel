@@ -5,7 +5,7 @@ const { marked } = require('marked');
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'dist');
 const publicEntries = ['index.html', '404.html', 'resume.md', 'legacy', 'resources'];
-const resumeMarker = '<!-- RESUME_CONTENT -->';
+const resumeMarker = '{{RESUME_CONTENT}}';
 
 function getThemeBlock(source, selector) {
   const escapedSelector = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
