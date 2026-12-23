@@ -36,7 +36,13 @@ const themeCss = [
   getThemeBlock(indexHtml, '[data-theme="dark"]'),
   '',
 ].join('\n');
+const portfolioStyles = indexHtml.match(/<style>([\s\S]*?)<\/style>/);
+if (!portfolioStyles) {
+  throw new Error('Could not find the portfolio stylesheet in index.html');
+}
+
 marked.setOptions({ breaks: true, gfm: true });
 const resumeHtml = template.replace(resumeMarker, marked.parse(resumeMarkdown));
 fs.writeFileSync(path.join(output, 'resume.html'), resumeHtml);
 fs.writeFileSync(path.join(output, 'theme.css'), themeCss);
+fs.writeFileSync(path.join(output, 'portfolio.css'), portfolioStyles[1]);
