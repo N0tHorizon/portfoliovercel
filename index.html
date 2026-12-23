@@ -4,11 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Horizon — Portfolio</title>
+<meta name="description" content="Horizon is a Quality Assurance Engineer with experience in web testing, bug reporting, team leadership, and software quality." />
 <link rel="icon" type="image/png" href="resources/pfp-circle.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
 <style>
 
  :root {
@@ -59,6 +59,10 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 html, body { height: 100%; }
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--accent-light);
+  outline-offset: 3px;
+}
 
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -71,33 +75,29 @@ body {
   min-height: 100vh;
 }
 
-@keyframes dropIn {
-  0%   { opacity: 0; transform: translateY(-40px); }
-  60%  { opacity: 1; transform: translateY(6px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
 @keyframes slideInLeft {
-  0%   { opacity: 0; transform: translate(-60px, -50%) scale(0.85); }
-  60%  { opacity: 1; transform: translate(6px, -50%) scale(1.03); }
-  100% { opacity: 1; transform: translate(0, -50%) scale(1); }
+  from { opacity: 0; transform: translate(-24px, -50%); }
+  to   { opacity: 1; transform: translate(0, -50%); }
 }
 @keyframes slideInLeftMobile {
-  0%   { opacity: 0; transform: translate(-50%, 60px) scale(0.85); }
-  60%  { opacity: 1; transform: translate(-50%, -6px) scale(1.03); }
-  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  from { opacity: 0; transform: translate(-50%, 18px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
 }
 @keyframes dropInCentered {
-  0%   { opacity: 0; transform: translate(-50%, -40px); }
-  60%  { opacity: 1; transform: translate(-50%, 6px); }
-  100% { opacity: 1; transform: translate(-50%, 0); }
+  from { opacity: 0; transform: translate(-50%, -12px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
 }
 @keyframes floatBob {
   0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-8px); }
+  50%      { transform: translateY(-4px); }
+}
+@keyframes ambientDrift {
+  from { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+  to   { transform: translate3d(1.5%, 1%, 0) scale(1.035); }
 }
 @keyframes pulseDot {
   0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 currentColor; }
-  50%      { opacity: 0.6; transform: scale(1.3); box-shadow: 0 0 0 4px transparent; }
+  50%      { opacity: 0.8; transform: scale(1.15); box-shadow: 0 0 0 3px transparent; }
 }
 @keyframes glowPulse {
   0%, 100% {
@@ -110,16 +110,9 @@ body {
     box-shadow:
       0 8px 32px rgba(0, 0, 0, 0.12),
       inset 0 1px 1px rgba(255, 255, 255, 0.15),
-      0 0 24px 6px color-mix(in srgb, var(--accent) 45%, transparent);
+      0 0 14px 3px color-mix(in srgb, var(--accent) 32%, transparent);
   }
 }
-@keyframes checkDraw {
-  to { stroke-dashoffset: 0; }
-}
-@keyframes loaderFadeOut {
-  to { opacity: 0; visibility: hidden; }
-}
-
 .bg-video, .bg-image {
   position: fixed;
   top: 0;
@@ -128,6 +121,19 @@ body {
   height: 100%;
   object-fit: cover;
   z-index: -1;
+}
+
+.ambient-orb {
+  position: fixed;
+  inset: -24%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.6;
+  filter: blur(30px);
+  background:
+    radial-gradient(ellipse 42% 36% at 18% 24%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 78%),
+    radial-gradient(ellipse 38% 42% at 82% 76%, color-mix(in srgb, var(--blue) 10%, transparent), transparent 78%);
+  animation: ambientDrift 28s ease-in-out infinite alternate;
 }
 
 .sidebar {
@@ -147,7 +153,7 @@ body {
   -webkit-backdrop-filter: blur(24px);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
   z-index: 9999;
-  animation: slideInLeft 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
+  animation: slideInLeft 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
 }
 
 .sidebar-btn {
@@ -161,19 +167,20 @@ body {
   align-items: center;
   justify-content: center;
   color: var(--text-muted);
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background 0.2s ease, transform 0.24s cubic-bezier(0.2, 0.75, 0.3, 1);
   text-decoration: none;
 }
 .sidebar-btn:hover {
   background: rgba(255, 255, 255, 0.15);
   color: var(--text);
-  transform: scale(1.08);
+  transform: translateY(-1px) scale(1.06);
 }
 [data-theme="dark"] .sidebar-btn:hover {
   background: rgba(255, 255, 255, 0.1);
 }
 .sidebar-btn:active { transform: scale(0.94); }
-.sidebar-btn svg { width: 19px; height: 19px; }
+.sidebar-btn svg { width: 19px; height: 19px; transition: transform 0.25s ease; }
+.sidebar-btn:hover svg { transform: rotate(-5deg); }
 
 .sidebar-divider {
   width: 22px;
@@ -190,7 +197,7 @@ body {
     bottom: 24px;
     transform: translateX(-50%);
     flex-direction: row;
-    animation: slideInLeftMobile 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
+    animation: slideInLeftMobile 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
   }
   .sidebar-divider {
     width: 1px;
@@ -215,7 +222,7 @@ body {
   -webkit-backdrop-filter: blur(24px);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
   z-index: 99;
-  animation: dropInCentered 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.05s both;
+  animation: dropInCentered 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .topbar-link {
@@ -229,12 +236,13 @@ body {
   text-decoration: none;
   color: var(--text-muted);
   background: transparent;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background 0.2s ease, transform 0.2s ease;
   white-space: nowrap;
 }
 .topbar-link:hover {
   color: var(--text);
   background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-1px);
 }
 [data-theme="dark"] .topbar-link:hover {
   background: rgba(255, 255, 255, 0.06);
@@ -242,11 +250,13 @@ body {
 .topbar-link.active {
   color: #0a0d13;
   background: var(--accent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 .topbar-link.active:hover {
   background: var(--accent-light);
 }
-.topbar-link svg { width: 15px; height: 15px; flex-shrink: 0; }
+.topbar-link svg { width: 15px; height: 15px; flex-shrink: 0; transition: transform 0.2s ease; }
+.topbar-link:hover svg { transform: translateY(-1px); }
 
 @media (max-width: 520px) {
   .topbar-link span.label { display: none; }
@@ -440,13 +450,15 @@ body {
 }
 
 .reveal {
-  opacity: 0;
-  transform: translateY(28px) scale(0.94);
-  transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+  opacity: 1;
+  transform: none;
 }
 .reveal.visible {
-  opacity: 1;
-  transform: translateY(0) scale(1);
+  animation: revealIn 0.6s cubic-bezier(0.2, 0.75, 0.3, 1) backwards;
+}
+@keyframes revealIn {
+  from { transform: translateY(24px) scale(0.97); }
+  to { transform: translateY(0) scale(1); }
 }
 
 .hero-band {
@@ -461,6 +473,12 @@ body {
   border: 1px solid var(--glass-border);
   border-radius: 28px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.hero-band:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--glass-border));
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.16);
 }
 .hero-text h1 {
   font-size: clamp(1.8rem, 5vw, 2.5rem);
@@ -519,9 +537,16 @@ body {
   overflow: hidden;
   border: 2px solid var(--glass-border);
   background: rgba(255, 255, 255, 0.08);
-  animation: floatBob 4.5s ease-in-out infinite;
+  animation: floatBob 5.8s ease-in-out infinite;
 }
-.hero-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s cubic-bezier(0.2, 0.75, 0.3, 1);
+}
+.hero-avatar:hover img { transform: scale(1.06) rotate(2deg); }
 
 @media (max-width: 560px) {
   .hero-band { flex-direction: column-reverse; padding: 32px; }
@@ -530,6 +555,7 @@ body {
 
 .bento-grid {
   position: relative;
+  perspective: 1000px;
   --bento-row: 130px;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -563,7 +589,7 @@ body {
   box-shadow:
     0 8px 32px rgba(0, 0, 0, 0.12),
     inset 0 1px 1px rgba(255, 255, 255, 0.15);
-  transition: transform 0.15s ease, box-shadow 0.25s ease;
+  transition: transform 0.28s cubic-bezier(0.2, 0.75, 0.3, 1), box-shadow 0.28s ease, border-color 0.28s ease;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -571,10 +597,11 @@ body {
   text-align: center;
   overflow: hidden;
   padding: 20px;
-  will-change: transform;
+  transform-style: preserve-3d;
 }
 .tile:hover {
-  transform: translateY(-5px) scale(1.015);
+  transform: translateY(-4px) scale(1.012) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg));
+  border-color: color-mix(in srgb, var(--accent) 26%, var(--glass-border));
   box-shadow:
     0 14px 40px rgba(0, 0, 0, 0.18),
     inset 0 1px 1px rgba(255, 255, 255, 0.15);
@@ -622,6 +649,13 @@ body {
   font-variant-numeric: tabular-nums;
 }
 .tile-value .suffix { font-size: 1.2rem; font-weight: 700; color: var(--accent); }
+.tile.visible .tile-value {
+  animation: valueSettle 0.45s cubic-bezier(0.2, 0.75, 0.3, 1) backwards;
+}
+@keyframes valueSettle {
+  from { transform: translateY(5px) scale(0.96); }
+  to { transform: translateY(0) scale(1); }
+}
 .tile-label {
   font-size: 0.78rem;
   color: var(--text-muted);
@@ -645,8 +679,10 @@ body {
   flex-shrink: 0;
   border: 1.5px solid var(--glass-border);
   background: rgba(255, 255, 255, 0.08);
+  transition: transform 0.28s cubic-bezier(0.2, 0.75, 0.3, 1);
 }
 .tile-work-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile-work:hover .tile-work-icon { transform: scale(1.06) rotate(-3deg); }
 .tile-work-info { flex: 1; min-width: 0; }
 .tile-work-role { font-size: 0.93rem; font-weight: 700; }
 .tile-work-company { font-size: 0.82rem; color: var(--text-muted); margin: 2px 0 4px; }
@@ -662,7 +698,12 @@ body {
   text-align: left;
   padding: 28px 36px;
   transition-delay: 0.35s;
-  animation: glowPulse 3.5s ease-in-out 1.2s infinite;
+  animation: glowPulse 5.5s ease-in-out 1.2s infinite;
+}
+.tile-contact.reveal.visible {
+  animation:
+    revealIn 0.6s cubic-bezier(0.2, 0.75, 0.3, 1) backwards,
+    glowPulse 5.5s ease-in-out 1.2s infinite;
 }
 .tile-contact h2 {
   font-size: 1.4rem;
@@ -686,6 +727,7 @@ body {
   transition: background 0.2s ease, transform 0.2s ease;
 }
 .tile-contact-btn:hover { background: var(--accent-light); transform: translateY(-2px); }
+.tile-contact-btn:active { transform: translateY(0) scale(0.97); }
 .tile-contact-btn svg { width: 16px; height: 16px; }
 
 @media (max-width: 560px) {
@@ -708,12 +750,12 @@ body {
   grid-auto-rows: var(--bento-row);
   gap: 20px;
 }
-.tile-group > .tg-stat-1 { grid-column: 1; grid-row: 1; transition-delay: 0.05s; }
-.tile-group > .tg-stat-2 { grid-column: 2; grid-row: 1; transition-delay: 0.1s; }
-.tile-group > .tg-stat-3 { grid-column: 1; grid-row: 2; transition-delay: 0.15s; }
-.tile-group > .tg-stat-4 { grid-column: 2; grid-row: 2; transition-delay: 0.2s; }
-.tile-group > .tg-work-1 { grid-column: 3 / span 2; grid-row: 1; transition-delay: 0.25s; }
-.tile-group > .tg-work-2 { grid-column: 3 / span 2; grid-row: 2; transition-delay: 0.3s; }
+.tile-group > .tg-stat-1 { grid-column: 1; grid-row: 1; animation-delay: 0.04s; }
+.tile-group > .tg-stat-2 { grid-column: 2; grid-row: 1; animation-delay: 0.08s; }
+.tile-group > .tg-stat-3 { grid-column: 1; grid-row: 2; animation-delay: 0.12s; }
+.tile-group > .tg-stat-4 { grid-column: 2; grid-row: 2; animation-delay: 0.16s; }
+.tile-group > .tg-work-1 { grid-column: 3 / span 2; grid-row: 1; animation-delay: 0.2s; }
+.tile-group > .tg-work-2 { grid-column: 3 / span 2; grid-row: 2; animation-delay: 0.24s; }
 
 @media (max-width: 900px) {
   .tile-group { grid-template-columns: repeat(2, 1fr); grid-row: span 4; }
@@ -744,35 +786,12 @@ body {
   .tile-2x2, .tile-2x1, .tile-3x1, .tile-4x1 { grid-column: span 1; }
 }
 
-.intro-loader {
-  position: fixed;
-  inset: 0;
-  z-index: 500;
-  background: var(--main-color);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: opacity 0.5s ease;
-}
-.intro-loader.hide {
-  opacity: 0;
-  pointer-events: none;
-}
-.intro-check {
-  width: 84px;
-  height: 84px;
-}
-.intro-check-path {
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
-  animation: checkDraw 0.7s 0.15s cubic-bezier(0.65, 0, 0.35, 1) forwards;
-}
-
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
-  .reveal { opacity: 1; transform: none; }
+  html { scroll-behavior: auto !important; }
+  .reveal, .reveal.visible { opacity: 1; transform: none; animation: none; }
   .bento-spotlight, .tile::before { display: none; }
-  .intro-loader { display: none; }
+  .ambient-orb { display: none; }
 }
 
 ::view-transition-old(root),
@@ -788,23 +807,18 @@ body {
 </head>
 <body>
 
-<div id="introLoader" class="intro-loader">
-  <svg class="intro-check" viewBox="0 0 100 100">
-    <path class="intro-check-path" d="M20,55 L40,75 L82,25" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>
-</div>
-
 <div id="backgroundMedia"></div>
+<div class="ambient-orb" aria-hidden="true"></div>
 
 <nav class="topbar" id="topbar" aria-label="Site sections">
-  <a href="#/" class="topbar-link" data-route="/">
+  <a href="/" class="topbar-link active" aria-current="page">
     <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
       <path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/>
       <polyline points="9 22 9 12 15 12 15 22"/>
     </svg>
     <span class="label">Portfolio</span>
   </a>
-  <a href="#/resume" class="topbar-link" data-route="/resume">
+  <a href="/resume.html" class="topbar-link">
     <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
       <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
       <polyline points="14 2 14 8 20 8"/>
@@ -877,12 +891,7 @@ body {
 
 <div class="page-wrap">
   <div class="container">
-    <main id="view"></main>
-  </div>
-</div>
-
-<template id="route-home">
-
+    <main id="view">
       <div class="hero-band reveal">
         <div class="hero-text">
           <h1>Hi, I'm Horizon</h1>
@@ -902,23 +911,20 @@ body {
 
         <div class="tile-group">
           <div class="tile tile-1x1 tg-stat-1 reveal">
-            <div class="tile-value"><span class="count" data-target="190" data-suffix="+">0</span></div>
+            <div class="tile-value">190<span class="suffix">+</span></div>
             <div class="tile-label">Bugs reported</div>
           </div>
           <div class="tile tile-1x1 tg-stat-2 reveal">
-            <div class="tile-value"><span class="count" data-target="270" data-suffix="+ hrs">0</span></div>
+            <div class="tile-value">270<span class="suffix">+ hrs</span></div>
             <div class="tile-label">Testing Time</div>
           </div>
           <div class="tile tile-1x1 tg-stat-3 reveal">
-            <div class="tile-value"><span class="count" data-target="3" data-suffix="">0</span></div>
+            <div class="tile-value">3</div>
             <div class="tile-label">Companies</div>
           </div>
             <div class="tile tile-1x1 tg-stat-4 reveal">
               <div class="tile-value">
-                <span class="custom-count" id="experienceCounter" data-start="2023-12-02">
-                  <span class="y-val">-</span><span style="color:var(--accent); font-size: 0.75em; font-weight: 700; margin-right: 4px;">y</span>
-                  <span class="m-val">-</span><span style="color:var(--accent); font-size: 0.75em; font-weight: 700;">mo</span>
-                </span>
+                <span class="custom-count">3+ yrs</span>
               </div>
               <div class="tile-label">of Experience</div>
             </div>
@@ -963,54 +969,11 @@ body {
 
 
 
-</template>
-
-<template id="route-resume">
-
-      <div class="page-header reveal">
-        <h1>Resume</h1>
-        <p><span style="color:var(--accent)">My full professional history & experince</span></p>
-      </div>
-
-      <div class="resume-wrap reveal">
-        <div class="resume-content" id="resumeContent">
-          <div class="state-box">
-            <div class="spinner"></div>
-            <p>Loading resume…</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="resume-footer reveal">
-        <span class="footer-note"><span style="color:var(--accent)">Info may not be up to date.</span></span>
-      </div>
-
-</template>
+</main>
+  </div>
+</div>
 
 <script>
-
-(function IntroLoaderModule() {
-  const loader = document.getElementById('introLoader');
-  if (!loader) return;
-
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reducedMotion) {
-    loader.remove();
-    return;
-  }
-
-  function finish() {
-    loader.classList.add('hide');
-    setTimeout(() => loader.remove(), 550);
-  }
-
-  if (document.readyState === 'complete') {
-    setTimeout(finish, 900);
-  } else {
-    window.addEventListener('load', () => setTimeout(finish, 900));
-  }
-})();
-
 
 (function BackgroundMediaModule() {
   const backgroundMedia = document.getElementById('backgroundMedia');
@@ -1173,39 +1136,14 @@ body {
   });
 })();
 
-(function TopbarModule() {
-  const topbar = document.getElementById('topbar');
-  if (!topbar) return;
-
-  const links = Array.from(topbar.querySelectorAll('.topbar-link'));
-
-  function currentRoute() {
-    const hash = window.location.hash.replace(/^#/, '');
-    return hash === '' ? '/' : hash;
-  }
-
-  function updateActive() {
-    const route = currentRoute();
-    links.forEach(link => {
-      link.classList.toggle('active', link.dataset.route === route);
-    });
-  }
-
-  window.addEventListener('hashchange', updateActive);
-  updateActive();
-})();
-
 function initScrollReveal() {
   const targets = document.querySelectorAll('.reveal');
-  if (!targets.length) return;
+  if (!targets.length || !window.IntersectionObserver) return;
 
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         entry.target.classList.add('visible');
-        entry.target.querySelectorAll('.count').forEach(el => {
-          if (window.startCount && el.dataset.target) window.startCount(el);
-        });
         observer.unobserve(entry.target);
       }
     });
@@ -1214,32 +1152,6 @@ function initScrollReveal() {
   targets.forEach(el => observer.observe(el));
 }
 
-(function CountingAnimationModule() {
-  function startCount(el) {
-    const target = parseInt(el.dataset.target, 10);
-    const suffix = el.dataset.suffix || '';
-    const duration = 1200;
-    const startTime = performance.now();
-
-    function easeOut(t) { return 1 - (1 - t) * (1 - t); }
-
-    function tick(now) {
-      const elapsed = now - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      const value = Math.round(easeOut(progress) * target);
-      el.textContent = value;
-      if (suffix) {
-        el.innerHTML = value + '<span class="suffix">' + suffix + '</span>';
-      }
-      if (progress < 1) requestAnimationFrame(tick);
-    }
-
-    requestAnimationFrame(tick);
-  }
-
-  window.startCount = startCount;
-})();
-
 function initBentoInteractions() {
   const grid = document.getElementById('bentoGrid');
   const spotlight = document.getElementById('bentoSpotlight');
@@ -1247,122 +1159,44 @@ function initBentoInteractions() {
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reducedMotion) return;
+  const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  if (spotlight) {
-    grid.addEventListener('mousemove', (e) => {
+  if (spotlight || hasFinePointer) {
+    grid.addEventListener('pointermove', (e) => {
       const rect = grid.getBoundingClientRect();
       const x = ((e.clientX - rect.left) / rect.width) * 100;
       const y = ((e.clientY - rect.top) / rect.height) * 100;
-      grid.style.setProperty('--sx', x + '%');
-      grid.style.setProperty('--sy', y + '%');
+      if (spotlight) {
+        grid.style.setProperty('--sx', x + '%');
+        grid.style.setProperty('--sy', y + '%');
+      }
+
+      if (!hasFinePointer || !(e.target instanceof Element)) return;
+      const tile = e.target.closest('.tile');
+      if (!tile) return;
+
+      const tileRect = tile.getBoundingClientRect();
+      const tileX = (e.clientX - tileRect.left) / tileRect.width - 0.5;
+      const tileY = (e.clientY - tileRect.top) / tileRect.height - 0.5;
+      tile.style.setProperty('--gx', ((tileX + 0.5) * 100) + '%');
+      tile.style.setProperty('--gy', ((tileY + 0.5) * 100) + '%');
+      tile.style.setProperty('--tilt-x', (tileX * 2.4) + 'deg');
+      tile.style.setProperty('--tilt-y', (-tileY * 2.4) + 'deg');
+    });
+
+    grid.addEventListener('pointerout', (e) => {
+      if (!(e.target instanceof Element)) return;
+      const tile = e.target.closest('.tile');
+      if (!tile || tile.contains(e.relatedTarget)) return;
+
+      tile.style.removeProperty('--tilt-x');
+      tile.style.removeProperty('--tilt-y');
     });
   }
 }
 
-function updateExperienceSafely() {
-  const container = document.getElementById('experienceCounter');
-  if (!container) return;
-
-  const startAttr = container.getAttribute('data-start');
-  if (!startAttr) return;
-
-  const startDate = new Date(startAttr);
-  if (isNaN(startDate.getTime())) return;
-
-  const currentDate = new Date();
-  let totalMonths = (currentDate.getFullYear() - startDate.getFullYear()) * 12;
-  totalMonths += currentDate.getMonth() - startDate.getMonth();
-
-  if (currentDate.getDate() < startDate.getDate()) {
-    totalMonths--;
-  }
-  if (totalMonths < 0) totalMonths = 0;
-  const years = Math.floor(totalMonths / 12);
-  const months = totalMonths % 12;
-  const ySpan = container.querySelector('.y-val');
-  const mSpan = container.querySelector('.m-val');
-
-  if (ySpan) ySpan.textContent = years;
-  if (mSpan) mSpan.textContent = months;
-}
-
-function initResumeContent() {
-  const contentEl = document.getElementById('resumeContent');
-  if (!contentEl) return;
-
-  fetch('/resume.md')
-    .then(res => {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.text();
-    })
-    .then(md => {
-      marked.setOptions({ breaks: true, gfm: true });
-      contentEl.innerHTML = marked.parse(md);
-    })
-    .catch(err => {
-      contentEl.innerHTML =
-        '<div class="state-box">' +
-        '<span class="icon">📄</span>' +
-        '<p>Couldn\'t load <code>resume.md</code>.</p>' +
-        '<p style="font-size:0.78rem;color:var(--text-dim)">' + err.message + '</p>' +
-        '</div>';
-    });
-}
-
-(function RouterModule() {
-  const view = document.getElementById('view');
-  if (!view) return;
-
-  const routeMap = { '/': 'route-home', '/resume': 'route-resume' };
-
-  function currentRoute() {
-    const hash = window.location.hash.replace(/^#/, '');
-    return routeMap[hash] ? hash : '/';
-  }
-
-  function afterRender(path) {
-    initScrollReveal();
-    initBentoInteractions();
-    if (path === '/') {
-      updateExperienceSafely();
-    } else if (path === '/resume') {
-      initResumeContent();
-    }
-  }
-
-  function swap(path) {
-    const template = document.getElementById(routeMap[path]);
-    if (!template) return;
-    view.innerHTML = '';
-    view.appendChild(template.content.cloneNode(true));
-    afterRender(path);
-  }
-
-  function render(path) {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (reducedMotion) {
-      swap(path);
-      return;
-    }
-
-    view.classList.add('route-exit');
-    setTimeout(() => {
-      swap(path);
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          view.classList.remove('route-exit');
-          view.classList.remove('route-enter');
-        });
-      });
-    }, 160);
-  }
-
-  window.addEventListener('hashchange', () => render(currentRoute()));
-  render(currentRoute());
-})();
-
-setInterval(updateExperienceSafely, 86400000);
+initScrollReveal();
+initBentoInteractions();
 
 
 document.addEventListener('DOMContentLoaded', () => {

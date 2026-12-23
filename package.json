@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node scripts/build-site.js"
+  },
+  "dependencies": {
+    "marked": "9.1.6"
+  }
+}
