@@ -5,7 +5,7 @@ right <!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Horizon — Portfolio</title>
 <meta name="description" content="Horizon is a Quality Assurance Engineer with experience in web testing, bug reporting, team leadership, and software quality." />
-<link rel="icon" type="image/png" href="resources/pfp-circle.png" />
+<link rel="icon" type="image/png" href="/resources/pfp-circle.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -257,16 +257,13 @@ body {
   z-index: -1;
   border-radius: inherit;
   background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: center;
 }
-.topbar-link.active:hover .topbar-indicator { background: var(--accent-light); }
-@keyframes slideTopbarIndicator {
-  from {
-    transform: translateX(var(--indicator-slide-x)) scaleX(var(--indicator-slide-scale));
-  }
-  to { transform: translateX(0) scaleX(1); }
-}
-.topbar-indicator.is-sliding {
-  animation: slideTopbarIndicator 950ms cubic-bezier(0.65, 0, 0.35, 1) both;
+.topbar-link.active .topbar-indicator { opacity: 1; }
+.topbar-link.active:hover .topbar-indicator {
+  background: var(--accent-light);
 }
 .topbar-link svg { width: 15px; height: 15px; flex-shrink: 0; }
 
@@ -815,7 +812,7 @@ body {
 <div id="backgroundMedia"></div>
 
 <nav class="topbar" id="topbar" aria-label="Site sections">
-  <a href="/" class="topbar-link active" aria-current="page">
+  <a href="/" class="topbar-link active" data-view="portfolio" aria-current="page">
     <span class="topbar-indicator" aria-hidden="true"></span>
     <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
       <path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/>
@@ -823,7 +820,8 @@ body {
     </svg>
     <span class="label">Portfolio</span>
   </a>
-  <a href="/resume.html" class="topbar-link">
+  <a href="/resume.html" class="topbar-link" data-view="resume">
+    <span class="topbar-indicator" aria-hidden="true"></span>
     <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
       <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
       <polyline points="14 2 14 8 20 8"/>
@@ -837,7 +835,7 @@ body {
 
 <nav class="sidebar" aria-label="Quick actions">
 
-  <a href="index.html" class="sidebar-btn" title="Home">
+  <a href="/" class="sidebar-btn" data-view="portfolio" title="Home" aria-label="Home">
     <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
       <path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/>
       <polyline points="9 22 9 12 15 12 15 22"/>
@@ -978,64 +976,9 @@ body {
   </div>
 </div>
 
+<template id="resumeViewTemplate">{{RESUME_VIEW}}</template>
+
 <script>
-
-(function TopbarIndicatorTransitionModule() {
-  const topbar = document.getElementById('topbar');
-  const activeLink = topbar?.querySelector('.topbar-link.active');
-  const indicator = activeLink?.querySelector('.topbar-indicator');
-  if (!topbar || !activeLink || !indicator) return;
-
-  const storageKey = 'topbarIndicatorTransition';
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const pendingTransition = sessionStorage.getItem(storageKey);
-  sessionStorage.removeItem(storageKey);
-
-  if (!reducedMotion && pendingTransition) {
-    const [targetPath, sourceLeftText, sourceWidthText, timeText] = pendingTransition.split('|');
-    const sourceLeft = Number(sourceLeftText);
-    const sourceWidth = Number(sourceWidthText);
-    const startedAt = Number(timeText);
-
-    if (
-      targetPath === window.location.pathname &&
-      Number.isFinite(sourceLeft) &&
-      Number.isFinite(sourceWidth) &&
-      sourceWidth > 0 &&
-      Date.now() - startedAt < 10000
-    ) {
-      const targetRect = activeLink.getBoundingClientRect();
-      const sourceCenter = sourceLeft + sourceWidth / 2;
-      const targetCenter = targetRect.left + targetRect.width / 2;
-
-      indicator.style.setProperty('--indicator-slide-x', `${sourceCenter - targetCenter}px`);
-      indicator.style.setProperty('--indicator-slide-scale', String(sourceWidth / targetRect.width));
-      indicator.classList.add('is-sliding');
-      indicator.addEventListener('animationend', () => {
-        indicator.classList.remove('is-sliding');
-        indicator.style.removeProperty('--indicator-slide-x');
-        indicator.style.removeProperty('--indicator-slide-scale');
-      }, { once: true });
-    }
-  }
-
-  if (reducedMotion) return;
-
-  topbar.querySelectorAll('.topbar-link').forEach((link) => {
-    if (link === activeLink) return;
-    link.addEventListener('click', (event) => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const target = new URL(link.href, window.location.href);
-      if (target.origin !== window.location.origin) return;
-
-      const sourceRect = indicator.getBoundingClientRect();
-      sessionStorage.setItem(
-        storageKey,
-        `${target.pathname}|${sourceRect.left}|${sourceRect.width}|${Date.now()}`
-      );
-    });
-  });
-})();
 
 (function BackgroundMediaModule() {
   const backgroundMedia = document.getElementById('backgroundMedia');
@@ -1198,45 +1141,6 @@ body {
   });
 })();
 
-function initScrollReveal() {
-  const targets = document.querySelectorAll('.reveal');
-  if (!targets.length || !window.IntersectionObserver) return;
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.15 });
-
-  targets.forEach(el => observer.observe(el));
-}
-
-function initBentoInteractions() {
-  const grid = document.getElementById('bentoGrid');
-  const spotlight = document.getElementById('bentoSpotlight');
-  if (!grid) return;
-
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reducedMotion) return;
-
-  if (spotlight) {
-    grid.addEventListener('mousemove', (e) => {
-      const rect = grid.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * 100;
-      const y = ((e.clientY - rect.top) / rect.height) * 100;
-      grid.style.setProperty('--sx', x + '%');
-      grid.style.setProperty('--sy', y + '%');
-    });
-  }
-}
-
-initScrollReveal();
-initBentoInteractions();
-
-
 document.addEventListener('DOMContentLoaded', () => {
   const modal = document.getElementById('changelogModal');
   const closeBtn = document.getElementById('closeChangelog');
@@ -1251,6 +1155,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 </script>
+<script src="/portfolio-app.js" defer></script>
 
 </body>
 </html>
