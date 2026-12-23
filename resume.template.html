@@ -97,6 +97,63 @@
   </div>
 
   <script>
+    (function TopbarIndicatorTransitionModule() {
+      const topbar = document.getElementById('topbar');
+      const activeLink = topbar?.querySelector('.topbar-link.active');
+      const indicator = activeLink?.querySelector('.topbar-indicator');
+      if (!topbar || !activeLink || !indicator) return;
+
+      const storageKey = 'topbarIndicatorTransition';
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const pendingTransition = sessionStorage.getItem(storageKey);
+      sessionStorage.removeItem(storageKey);
+
+      if (!reducedMotion && pendingTransition) {
+        const [targetPath, sourceLeftText, sourceWidthText, timeText] = pendingTransition.split('|');
+        const sourceLeft = Number(sourceLeftText);
+        const sourceWidth = Number(sourceWidthText);
+        const startedAt = Number(timeText);
+
+        if (
+          targetPath === window.location.pathname &&
+          Number.isFinite(sourceLeft) &&
+          Number.isFinite(sourceWidth) &&
+          sourceWidth > 0 &&
+          Date.now() - startedAt < 10000
+        ) {
+          const targetRect = activeLink.getBoundingClientRect();
+          const sourceCenter = sourceLeft + sourceWidth / 2;
+          const targetCenter = targetRect.left + targetRect.width / 2;
+
+          indicator.style.setProperty('--indicator-slide-x', `${sourceCenter - targetCenter}px`);
+          indicator.style.setProperty('--indicator-slide-scale', String(sourceWidth / targetRect.width));
+          indicator.classList.add('is-sliding');
+          indicator.addEventListener('animationend', () => {
+            indicator.classList.remove('is-sliding');
+            indicator.style.removeProperty('--indicator-slide-x');
+            indicator.style.removeProperty('--indicator-slide-scale');
+          }, { once: true });
+        }
+      }
+
+      if (reducedMotion) return;
+
+      topbar.querySelectorAll('.topbar-link').forEach((link) => {
+        if (link === activeLink) return;
+        link.addEventListener('click', (event) => {
+          if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          const target = new URL(link.href, window.location.href);
+          if (target.origin !== window.location.origin) return;
+
+          const sourceRect = indicator.getBoundingClientRect();
+          sessionStorage.setItem(
+            storageKey,
+            `${target.pathname}|${sourceRect.left}|${sourceRect.width}|${Date.now()}`
+          );
+        });
+      });
+    })();
+
     const root = document.documentElement;
     const toggle = document.getElementById('themeToggle');
     const sun = document.getElementById('iconSun');

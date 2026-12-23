@@ -12,47 +12,49 @@ right <!DOCTYPE html>
 <style>
 
  :root {
-  --main-color:   #a1a5a8;
-  --accent:       #37d45e;
-  --accent-light: #65e685;
-  --accent-dark:  #209c3f;
-  --usuallyred:          #0284c7;
-  --brown:        #bf8040;
-  --green:        #40bf40;
-  --blue:         #0284c7;
-  --purple:       #8040bf;
-  --dark-grey:    #737d8c;
+  --main-color:   #edf2f7;
+  --accent:       #365b7f;
+  --accent-light: #4b7094;
+  --accent-dark:  #274561;
+  --accent-foreground: #f7fbff;
+  --usuallyred:   #a33f50;
+  --brown:        #89613f;
+  --green:        #27694f;
+  --blue:         #416b93;
+  --purple:       #665c89;
+  --dark-grey:    #566b80;
 
-  --text:         #0f172a;
-  --text-muted:   #4b5563;
-  --text-dim:     #6b7280;
+  --text:         #182638;
+  --text-muted:   #40546a;
+  --text-dim:     #596d82;
 
-  --glass:        rgba(255, 255, 255, 0.55);
-  --glass-border: rgba(255, 255, 255, 0.35);
-  --nav-bg:       rgba(255, 255, 255, 0.7);
-  --nav-border:   rgba(255, 255, 255, 0.4);
+  --glass:        rgba(239, 244, 249, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.82);
+  --nav-bg:       rgba(239, 244, 249, 0.94);
+  --nav-border:   rgba(255, 255, 255, 0.88);
 }
 
 [data-theme="dark"] {
-  --main-color:   #0a0d13;
-  --accent:       #37d45e;
-  --accent-light: #65e685;
-  --accent-dark:  #209c3f;
-  --usuallyred:          #38bdf8;
-  --brown:        #e67319;
-  --green:        #19e619;
-  --blue:         #38bdf8;
-  --purple:       #7319e6;
-  --dark-grey:    #273545;
+  --main-color:   #101a28;
+  --accent:       #a8c2dc;
+  --accent-light: #c1d5e8;
+  --accent-dark:  #7f9cb9;
+  --accent-foreground: #152638;
+  --usuallyred:   #ef8993;
+  --brown:        #d8b27f;
+  --green:        #80c4a1;
+  --blue:         #a8c2dc;
+  --purple:       #b8a8dc;
+  --dark-grey:    #8295a9;
 
-  --text:         #f0f6fc;
-  --text-muted:   #8b949e;
-  --text-dim:     #565f6b;
+  --text:         #f0f5fa;
+  --text-muted:   #bbc8d5;
+  --text-dim:     #8fa0b1;
 
-  --glass:        rgba(20, 20, 30, 0.5);
-  --glass-border: rgba(255, 255, 255, 0.12);
-  --nav-bg:       rgba(20, 20, 30, 0.6);
-  --nav-border:   rgba(255, 255, 255, 0.15);
+  --glass:        rgba(13, 23, 36, 0.82);
+  --glass-border: rgba(196, 216, 236, 0.2);
+  --nav-bg:       rgba(14, 26, 41, 0.9);
+  --nav-border:   rgba(196, 216, 236, 0.22);
 }
 
 
@@ -127,6 +129,7 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 52%;
   z-index: -1;
 }
 
@@ -219,6 +222,8 @@ body {
 }
 
 .topbar-link {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -240,11 +245,28 @@ body {
   background: rgba(255, 255, 255, 0.06);
 }
 .topbar-link.active {
-  color: #0a0d13;
-  background: var(--accent);
+  color: var(--accent-foreground);
+  background: transparent;
 }
 .topbar-link.active:hover {
-  background: var(--accent-light);
+  background: transparent;
+}
+.topbar-indicator {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--accent);
+}
+.topbar-link.active:hover .topbar-indicator { background: var(--accent-light); }
+@keyframes slideTopbarIndicator {
+  from {
+    transform: translateX(var(--indicator-slide-x)) scaleX(var(--indicator-slide-scale));
+  }
+  to { transform: translateX(0) scaleX(1); }
+}
+.topbar-indicator.is-sliding {
+  animation: slideTopbarIndicator 950ms cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 .topbar-link svg { width: 15px; height: 15px; flex-shrink: 0; }
 
@@ -680,7 +702,7 @@ body {
   padding: 12px 22px;
   border-radius: 12px;
   background: var(--accent);
-  color: #0a0d13;
+  color: var(--accent-foreground);
   font-weight: 700;
   font-size: 0.88rem;
   text-decoration: none;
@@ -794,6 +816,7 @@ body {
 
 <nav class="topbar" id="topbar" aria-label="Site sections">
   <a href="/" class="topbar-link active" aria-current="page">
+    <span class="topbar-indicator" aria-hidden="true"></span>
     <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
       <path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/>
       <polyline points="9 22 9 12 15 12 15 22"/>
@@ -957,6 +980,63 @@ body {
 
 <script>
 
+(function TopbarIndicatorTransitionModule() {
+  const topbar = document.getElementById('topbar');
+  const activeLink = topbar?.querySelector('.topbar-link.active');
+  const indicator = activeLink?.querySelector('.topbar-indicator');
+  if (!topbar || !activeLink || !indicator) return;
+
+  const storageKey = 'topbarIndicatorTransition';
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pendingTransition = sessionStorage.getItem(storageKey);
+  sessionStorage.removeItem(storageKey);
+
+  if (!reducedMotion && pendingTransition) {
+    const [targetPath, sourceLeftText, sourceWidthText, timeText] = pendingTransition.split('|');
+    const sourceLeft = Number(sourceLeftText);
+    const sourceWidth = Number(sourceWidthText);
+    const startedAt = Number(timeText);
+
+    if (
+      targetPath === window.location.pathname &&
+      Number.isFinite(sourceLeft) &&
+      Number.isFinite(sourceWidth) &&
+      sourceWidth > 0 &&
+      Date.now() - startedAt < 10000
+    ) {
+      const targetRect = activeLink.getBoundingClientRect();
+      const sourceCenter = sourceLeft + sourceWidth / 2;
+      const targetCenter = targetRect.left + targetRect.width / 2;
+
+      indicator.style.setProperty('--indicator-slide-x', `${sourceCenter - targetCenter}px`);
+      indicator.style.setProperty('--indicator-slide-scale', String(sourceWidth / targetRect.width));
+      indicator.classList.add('is-sliding');
+      indicator.addEventListener('animationend', () => {
+        indicator.classList.remove('is-sliding');
+        indicator.style.removeProperty('--indicator-slide-x');
+        indicator.style.removeProperty('--indicator-slide-scale');
+      }, { once: true });
+    }
+  }
+
+  if (reducedMotion) return;
+
+  topbar.querySelectorAll('.topbar-link').forEach((link) => {
+    if (link === activeLink) return;
+    link.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const target = new URL(link.href, window.location.href);
+      if (target.origin !== window.location.origin) return;
+
+      const sourceRect = indicator.getBoundingClientRect();
+      sessionStorage.setItem(
+        storageKey,
+        `${target.pathname}|${sourceRect.left}|${sourceRect.width}|${Date.now()}`
+      );
+    });
+  });
+})();
+
 (function BackgroundMediaModule() {
   const backgroundMedia = document.getElementById('backgroundMedia');
   const muteBtn = document.getElementById('videoMuteBtn');
@@ -964,12 +1044,12 @@ body {
   const iconVolumeMuted = document.getElementById('iconVolumeMuted');
   if (!backgroundMedia || !muteBtn) return;
 
-  const BACKGROUND_PNG = '/resources/background.png';
+  const BACKGROUND_IMAGE = '/resources/background.jpg';
   const BACKGROUND_MP4 = '/resources/background.mp4';
 
   let backgroundVideo = null;
 
-  function tryBackgroundPng() {
+  function tryBackgroundImage() {
     return new Promise((resolve) => {
       const image = new Image();
       image.onload = () => {
@@ -979,7 +1059,7 @@ body {
         resolve(image);
       };
       image.onerror = () => resolve(null);
-      image.src = BACKGROUND_PNG;
+      image.src = BACKGROUND_IMAGE;
     });
   }
 
@@ -1028,10 +1108,10 @@ body {
   }
 
   async function initializeBackground() {
-    const pngPromise = tryBackgroundPng();
+    const imagePromise = tryBackgroundImage();
     const mp4Promise = tryBackgroundMp4();
 
-    const image = await pngPromise;
+    const image = await imagePromise;
     if (image) {
       backgroundMedia.appendChild(image);
       muteBtn.style.display = 'none';
