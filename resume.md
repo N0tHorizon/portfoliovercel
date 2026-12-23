@@ -6,7 +6,7 @@
 ---
 
 ## Summary
-Quality Assurance Engineer and team leader with nearly three years of experience in website testing, bug reporting, and team management. Experienced in business development, feature planning, and collaborating with development teams to improve software products.
+Quality Assurance Engineer and team leader with experience in website testing since December 2023, bug reporting, and team management. Experienced in business development, feature planning, and collaborating with development teams to improve software products.
 
 ---
 
@@ -56,4 +56,4 @@ Quality Assurance Engineer and team leader with nearly three years of experience
 * **Quality Assurance** • Bug Tracking • Test Development • QA Reporting • Test Environment Setup • Documentation • Team Collaboration
 * **Languages & Web:** Python • JS • CSS • HTML • Selenium IDE
 
-*Last Updated: November 2026*
+*Last Updated: December 2026*
